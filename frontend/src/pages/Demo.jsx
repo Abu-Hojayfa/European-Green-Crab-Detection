@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { ArrowRight, Crosshair, Clock } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 import InputTabs from "@/components/InputTabs.jsx";
 import ImageUploader from "@/components/ImageUploader.jsx";
 import LocalVideoUploader from "@/components/LocalVideoUploader.jsx";
@@ -21,10 +21,13 @@ const IMAGE_TIMEOUT_MS = 45_000;
 const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/x-m4v"];
 
 const SAMPLES = [
-  { src: "/samples/sample-1.jpg", name: "sample-1.jpg", label: "Sample 1" },
-  { src: "/samples/sample-2.jpg", name: "sample-2.jpg", label: "Sample 2" },
-  { src: "/samples/sample-3.jpg", name: "sample-3.jpg", label: "Sample 3" },
+  { src: "/samples/sample-1.jpg", name: "sample-1.jpg", label: "Sample 1", caption: "Sample 1 — test split · 1 European Green Crab (ground truth) · 576x576" },
+  { src: "/samples/sample-2.jpg", name: "sample-2.jpg", label: "Sample 2", caption: "Sample 2 — test split · ROV pool counting frame · 19 labelled crabs" },
+  { src: "/samples/sample-3.jpg", name: "sample-3.jpg", label: "Sample 3", caption: "Sample 3 — validation split · 7 crabs · Rock and Jonah only" },
 ];
+
+const PRIMARY_BTN =
+  "group flex w-full items-center justify-center gap-3 bg-accent px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-accent-dark disabled:cursor-not-allowed disabled:border disabled:border-rule disabled:bg-hover disabled:text-faint";
 
 export default function Demo() {
   const [activeTab,       setActiveTab]       = useState("image");
@@ -163,18 +166,17 @@ export default function Demo() {
   }, [activeTab, selectedVideo, videoUrl, processVideo]);
 
   return (
-    <main className="relative flex flex-1 items-start lg:items-center justify-center px-4 py-8 lg:py-12">
-      <div className="relative w-full max-w-4xl z-10 grid gap-6">
+    <main className="relative flex flex-1 items-start justify-center px-5 py-10 sm:px-7 lg:py-14">
+      <div className="relative z-10 grid w-full max-w-4xl gap-6">
 
         {/* Controls Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border-strong pb-4">
+        <div className="flex flex-col justify-between gap-4 border-b-2 border-ink pb-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="font-tech text-sm text-accent uppercase tracking-widest mb-1 flex items-center gap-2">
-              <Crosshair className="h-4 w-4" />
-              Detection Parameters
+            <h1 className="text-[21px] font-extrabold uppercase leading-tight tracking-[0.02em] text-ink">
+              Detector
             </h1>
-            <p className="text-xs text-text-secondary font-tech uppercase tracking-wider">
-              Select input feed for analysis
+            <p className="mt-1 text-[13px] text-faint">
+              Select an input feed for analysis — image, video file, or video URL.
             </p>
           </div>
           <InputTabs activeTab={activeTab} onChange={selectTab} />
@@ -182,10 +184,10 @@ export default function Demo() {
 
         {/* Video wake-up notice */}
         {activeTab !== "image" && (
-          <div className="flex items-start gap-3 border border-border-default bg-surface-raised px-4 py-3" role="note">
-            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" />
-            <p className="text-xs text-text-secondary">
-              <span className="font-tech uppercase tracking-wider text-text-primary">Please note: </span>
+          <div className="flex items-start gap-3 border border-ink bg-sheet px-4 py-3" role="note">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <p className="text-[13px] leading-relaxed text-inksoft">
+              <span className="font-semibold uppercase tracking-[0.08em] text-ink">Please note: </span>
               video tracking runs on a free-tier backend that may take around 1 minute to wake up before
               processing starts. If the first request seems slow, that is the backend starting — not a failure.
             </p>
@@ -194,27 +196,29 @@ export default function Demo() {
 
         {/* ── IMAGE MODE ── */}
         {activeTab === "image" && !imageResult && (
-          <div className="animate-fade-in-up space-y-4">
+          <div className="animate-fade-in-up space-y-5">
             {/* Try a sample */}
             <div>
-              <p className="font-tech text-[10px] uppercase tracking-[0.2em] text-text-secondary mb-2">Try a sample</p>
-              <div className="grid grid-cols-3 gap-3">
+              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Try a sample</p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {SAMPLES.map((sample) => (
-                  <button
-                    key={sample.src}
-                    type="button"
-                    onClick={() => chooseSample(sample)}
-                    className={`group border bg-surface-input text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                      selectedImage?.name === sample.name
-                        ? "border-accent"
-                        : "border-border-default hover:border-accent"
-                    }`}
-                  >
-                    <img src={sample.src} alt={sample.label} className="block aspect-[4/3] w-full object-cover" loading="lazy" />
-                    <span className="block px-3 py-2 font-tech text-[10px] uppercase tracking-wider text-text-secondary group-hover:text-accent">
-                      {sample.label}
-                    </span>
-                  </button>
+                  <figure key={sample.src}>
+                    <button
+                      type="button"
+                      onClick={() => chooseSample(sample)}
+                      className={`group block w-full border bg-sheet text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        selectedImage?.name === sample.name
+                          ? "border-accent"
+                          : "border-ink hover:border-accent"
+                      }`}
+                    >
+                      <img src={sample.src} alt={sample.label} className="block aspect-[4/3] w-full object-cover" loading="lazy" />
+                      <span className="block border-t border-rule px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink group-hover:text-accent">
+                        {sample.label}
+                      </span>
+                    </button>
+                    <figcaption className="mt-1.5 text-[12px] leading-snug text-faint">{sample.caption}</figcaption>
+                  </figure>
                 ))}
               </div>
             </div>
@@ -223,26 +227,26 @@ export default function Demo() {
             <button
               disabled={!selectedImage || loading}
               onClick={detect}
-              className="group relative flex w-full items-center justify-center gap-3 border border-accent bg-accent/10 px-4 py-3 font-tech text-xs uppercase tracking-[0.2em] text-accent transition-all hover:bg-accent hover:text-surface-base disabled:cursor-not-allowed disabled:border-border-default disabled:bg-surface-raised disabled:text-text-tertiary"
+              className={PRIMARY_BTN}
             >
-              {loading ? "[ DETECTING... ]" : "[ INITIATE DETECTION ]"}
+              {loading ? "Detecting..." : "Initiate detection"}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </button>
           </div>
         )}
 
         {activeTab === "image" && imageResult && (
-          <div className="animate-fade-in-up space-y-4">
-            <div className="flex items-center justify-between border-b border-border-strong pb-3">
+          <div className="animate-fade-in-up space-y-5">
+            <div className="flex items-center justify-between border-b-2 border-ink pb-3">
               <div>
-                <h2 className="font-tech text-sm font-bold text-accent uppercase tracking-widest">Analysis Complete</h2>
-                <p className="font-tech text-[10px] text-text-secondary uppercase tracking-wider">Bounding boxes resolved</p>
+                <h2 className="text-[17px] font-extrabold uppercase tracking-[0.02em] text-ink">Analysis complete</h2>
+                <p className="mt-0.5 text-[12.5px] text-faint">Bounding boxes resolved</p>
               </div>
               <button
                 onClick={() => { reset(); setSelectedImage(null); }}
-                className="border border-border-default bg-surface-raised px-4 py-2 font-tech text-[10px] uppercase tracking-wider text-text-secondary transition-colors hover:border-accent hover:text-accent"
+                className="border border-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-hover"
               >
-                [ RESET INPUT ]
+                Reset input
               </button>
             </div>
             <ImageResult result={imageResult} originalSrc={imagePreviewUrl} />
@@ -251,7 +255,7 @@ export default function Demo() {
 
         {/* ── VIDEO MODES ── */}
         {activeTab !== "image" && !videoResult && (
-          <div className="animate-fade-in-up space-y-4">
+          <div className="animate-fade-in-up space-y-5">
             {activeTab === "local-video"
               ? <LocalVideoUploader file={selectedVideo} previewUrl={videoPreviewUrl} onFile={chooseVideo} />
               : <VideoUrlForm value={videoUrl} onChange={(v) => { setVideoUrl(v); setError(""); }} />
@@ -259,26 +263,26 @@ export default function Demo() {
             <button
               disabled={(activeTab === "local-video" ? !selectedVideo : !videoUrl.trim()) || loading}
               onClick={submitVideo}
-              className="group relative flex w-full items-center justify-center gap-3 border border-accent bg-accent/10 px-4 py-3 font-tech text-xs uppercase tracking-[0.2em] text-accent transition-all hover:bg-accent hover:text-surface-base disabled:cursor-not-allowed disabled:border-border-default disabled:bg-surface-raised disabled:text-text-tertiary"
+              className={PRIMARY_BTN}
             >
-              {loading ? "[ PROCESSING... ]" : "[ INITIATE TRACKING ]"}
+              {loading ? "Processing..." : "Initiate tracking"}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </button>
           </div>
         )}
 
         {activeTab !== "image" && videoResult && (
-          <div className="animate-fade-in-up space-y-4">
-            <div className="flex items-center justify-between border-b border-border-strong pb-3">
+          <div className="animate-fade-in-up space-y-5">
+            <div className="flex items-center justify-between border-b-2 border-ink pb-3">
               <div>
-                <h2 className="font-tech text-sm font-bold text-accent uppercase tracking-widest">Tracking Complete</h2>
-                <p className="font-tech text-[10px] text-text-secondary uppercase tracking-wider">Video processed & encoded</p>
+                <h2 className="text-[17px] font-extrabold uppercase tracking-[0.02em] text-ink">Tracking complete</h2>
+                <p className="mt-0.5 text-[12.5px] text-faint">Video processed &amp; encoded</p>
               </div>
               <button
                 onClick={() => { reset(); setSelectedVideo(null); setVideoUrl(""); }}
-                className="border border-border-default bg-surface-raised px-4 py-2 font-tech text-[10px] uppercase tracking-wider text-text-secondary transition-colors hover:border-accent hover:text-accent"
+                className="border border-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-hover"
               >
-                [ RESET INPUT ]
+                Reset input
               </button>
             </div>
             <VideoResult result={videoResult} videoSrc={resultFileUrl(videoResult.videoUrl)} />

@@ -1,5 +1,4 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { Radar, Shield, ExternalLink } from "lucide-react";
 
 const NAV = [
   { to: "/", label: "Home", end: true },
@@ -18,23 +17,25 @@ export const LINKS = {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border-strong bg-surface-raised z-20">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 py-6 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="font-tech text-[10px] uppercase tracking-widest text-text-secondary">Crab Vision System</p>
-          <p className="mt-1 font-tech text-[10px] uppercase tracking-widest text-text-ghost">Status: Online</p>
+    <footer className="mt-16 border-t-2 border-ink bg-paper">
+      <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-7">
+        <div className="flex flex-wrap items-start gap-7 py-6">
+          <span className="flex items-center gap-2.5 text-[15px] font-extrabold uppercase tracking-[0.04em] text-ink">
+            <span className="h-[9px] w-[9px] flex-none bg-accent" aria-hidden="true" />
+            Crab Vision
+          </span>
+          <nav className="ml-auto flex flex-wrap gap-x-6 gap-y-2" aria-label="External records">
+            <a className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink hover:text-accent" href={LINKS.githubRepo} target="_blank" rel="noopener noreferrer">GitHub — Source</a>
+            <a className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink hover:text-accent" href={LINKS.hfModel} target="_blank" rel="noopener noreferrer">Hugging Face — Model</a>
+            <a className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink hover:text-accent" href={LINKS.hfDataset} target="_blank" rel="noopener noreferrer">Hugging Face — Dataset</a>
+            <a className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink hover:text-accent" href={LINKS.kaggle} target="_blank" rel="noopener noreferrer">Kaggle — Training run</a>
+          </nav>
         </div>
-        <nav className="flex flex-wrap gap-x-5 gap-y-2 font-tech text-[10px] uppercase tracking-wider text-text-secondary" aria-label="External links">
-          <a className="hover:text-accent" href={LINKS.githubRepo} target="_blank" rel="noopener noreferrer">GitHub Repo</a>
-          <a className="hover:text-accent" href={LINKS.hfModel} target="_blank" rel="noopener noreferrer">HF Model</a>
-          <a className="hover:text-accent" href={LINKS.hfDataset} target="_blank" rel="noopener noreferrer">HF Dataset</a>
-          <a className="hover:text-accent" href={LINKS.kaggle} target="_blank" rel="noopener noreferrer">Kaggle Notebook</a>
-        </nav>
-      </div>
-      <div className="border-t border-border-default px-4 py-2 text-center font-tech text-[10px] uppercase tracking-widest text-text-ghost">
-        <span>CRAB VISION SYSTEM</span>
-        <span className="mx-3">/</span>
-        <span>STATUS: ONLINE</span>
+        <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-rule py-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
+          <span>Built by Abu Hojayfa — UIU, Dhaka</span>
+          <span>Record CV-RFDETR-M-01 · Rev. 2026.12</span>
+          <span>Model Apache-2.0 · Dataset CC-BY 4.0</span>
+        </div>
       </div>
     </footer>
   );
@@ -42,32 +43,23 @@ export function SiteFooter() {
 
 export default function App() {
   return (
-    <div className="min-h-screen flex flex-col bg-surface-base">
-      <header className="border-b border-border-default bg-surface-raised relative z-20">
-        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-4 px-4 py-3">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center border border-accent/40 bg-accent/10">
-              <Radar className="h-4 w-4 text-accent" />
-            </span>
-            <span>
-              <span className="block text-sm font-bold tracking-widest text-text-primary uppercase">
-                Crab Vision <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent animate-pulse-subtle align-middle" />
-              </span>
-              <span className="block font-tech text-[10px] text-text-secondary uppercase tracking-[0.2em]">EU-Green-Crab Det. V2.0</span>
-            </span>
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <header className="border-t-[3px] border-ink border-b border-b-ink bg-paper relative z-20">
+        <div className="mx-auto flex min-h-[58px] w-full max-w-[1180px] flex-wrap items-center px-5 sm:px-7">
+          <Link to="/" className="flex items-center gap-3 border-r border-rule py-2 pr-6 text-[19px] font-extrabold uppercase tracking-[0.04em] text-ink">
+            <span className="h-[11px] w-[11px] flex-none bg-accent" aria-hidden="true" />
+            Crab&nbsp;Vision
           </Link>
 
-          <nav className="order-3 flex w-full flex-wrap gap-1 sm:order-2 sm:w-auto sm:ml-4" aria-label="Main">
+          <nav className="order-3 flex w-full flex-wrap items-center gap-1 pb-2 sm:order-2 sm:w-auto sm:pb-0 sm:pl-4 lg:ml-auto" aria-label="Main">
             {NAV.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `border px-3 py-1.5 font-tech text-[10px] uppercase tracking-wider transition-colors ${
-                    isActive
-                      ? "border-accent bg-accent/10 text-accent"
-                      : "border-transparent text-text-secondary hover:border-border-default hover:text-text-primary"
+                  `px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                    isActive ? "text-accent" : "text-ink hover:text-accent"
                   }`
                 }
               >
@@ -76,21 +68,12 @@ export default function App() {
             ))}
           </nav>
 
-          <div className="ml-auto order-2 sm:order-3 flex items-center gap-4">
-            <span className="hidden md:flex items-center gap-1.5 font-tech text-[10px] text-text-tertiary uppercase tracking-wider">
-              <Shield className="h-3 w-3 text-accent" />
-              Secure-Pipe
-            </span>
-            <a
-              href={LINKS.githubRepo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 border border-border-default bg-surface-overlay px-3 py-1.5 text-[10px] font-tech uppercase tracking-wider text-text-secondary transition-colors hover:border-accent hover:text-accent"
-            >
-              <ExternalLink className="h-3 w-3" />
-              GitHub
-            </a>
-          </div>
+          <Link
+            to="/demo"
+            className="order-2 ml-auto bg-accent px-5 py-3 text-[11.5px] font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:bg-accent-dark sm:order-3 sm:ml-4"
+          >
+            Open the detector
+          </Link>
         </div>
       </header>
 

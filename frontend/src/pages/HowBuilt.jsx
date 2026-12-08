@@ -1,40 +1,22 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, AlertTriangle } from "lucide-react";
+import { DataTable, SideNote } from "@/components/ui.jsx";
 
-function Section({ n, title, children }) {
+/**
+ * One pipeline step: a ruled section whose main column holds prose and
+ * tables, with an optional caveat in the ~220px margin column beside it.
+ */
+function Step({ n, title, sidenote, children }) {
   return (
-    <section className="border border-border-default bg-surface-raised p-5 sm:p-6">
-      <h2 className="font-tech text-sm font-bold text-accent uppercase tracking-widest">
-        Step {n} — {title}
+    <section className="border-t-2 border-ink pt-4">
+      <h2 className="text-[19px] font-extrabold uppercase tracking-[0.02em] text-ink">
+        <span className="mr-3 text-[12px] font-bold tracking-[0.14em] text-accent">Step {n}</span>
+        {title}
       </h2>
-      <div className="mt-4 space-y-4 text-sm text-text-secondary">{children}</div>
+      <div className={`mt-4 grid gap-5 ${sidenote ? "lg:grid-cols-[minmax(0,1fr)_220px]" : ""}`}>
+        <div className="min-w-0 space-y-5 text-[15px] leading-relaxed text-inksoft">{children}</div>
+        {sidenote && <div className="min-w-0">{sidenote}</div>}
+      </div>
     </section>
-  );
-}
-
-function Table({ head, rows, caption }) {
-  return (
-    <div className="overflow-x-auto border border-border-default">
-      <table className="w-full min-w-[520px] text-left text-sm">
-        {caption && <caption className="px-3 py-2 text-left font-tech text-[10px] uppercase tracking-wider text-text-tertiary">{caption}</caption>}
-        <thead>
-          <tr className="border-b border-border-strong bg-surface-overlay/60">
-            {head.map((h) => (
-              <th key={h} className="px-3 py-2 font-tech text-[10px] uppercase tracking-wider text-text-secondary">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i} className="border-b border-border-default last:border-0">
-              {row.map((cell, j) => (
-                <td key={j} className={`px-3 py-2 ${j === 0 ? "text-text-primary" : "font-tech text-text-secondary"}`}>{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }
 
@@ -53,28 +35,28 @@ function MapChart() {
   const [bestEpoch, bestVal] = CHART_DATA[5];
   const ticks = [0.82, 0.83, 0.84, 0.85, 0.86];
   return (
-    <figure className="border border-border-default bg-surface-base p-4">
-      <figcaption className="font-tech text-[10px] uppercase tracking-wider text-text-tertiary">
-        Validation mAP@50-95 by epoch — best checkpoint at epoch 5 (0.8590)
+    <figure className="border border-ink bg-sheet p-4">
+      <figcaption className="text-[13px] font-semibold text-ink">
+        Figure 1. Validation mAP@50-95 by epoch — best checkpoint at epoch 5 (0.8590).
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full" role="img" aria-label="Line chart of validation mAP at 50 to 95 by epoch, peaking at epoch 5 with 0.8590">
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#1E293B" strokeWidth="1" />
-            <text x={L - 6} y={y(t) + 3} textAnchor="end" fontSize="9" fill="#64748B" fontFamily="Fira Code, monospace">{t.toFixed(2)}</text>
+            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#DDD8CE" strokeWidth="1" />
+            <text x={L - 6} y={y(t) + 3} textAnchor="end" fontSize="9" fill="#5A6058" fontFamily="'IBM Plex Mono', monospace">{t.toFixed(2)}</text>
           </g>
         ))}
-        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#334155" strokeWidth="1" />
+        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#14181A" strokeWidth="1" />
         {CHART_DATA.map(([e]) => (
-          <text key={e} x={x(e)} y={H - B + 16} textAnchor="middle" fontSize="9" fill="#64748B" fontFamily="Fira Code, monospace">{e}</text>
+          <text key={e} x={x(e)} y={H - B + 16} textAnchor="middle" fontSize="9" fill="#5A6058" fontFamily="'IBM Plex Mono', monospace">{e}</text>
         ))}
-        <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" fontSize="9" fill="#64748B" fontFamily="Fira Code, monospace">EPOCH</text>
-        <polyline points={points} fill="none" stroke="#14B8A6" strokeWidth="2" />
+        <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" fontSize="9" fill="#5A6058" fontFamily="'IBM Plex Mono', monospace">EPOCH</text>
+        <polyline points={points} fill="none" stroke="#0B6B57" strokeWidth="2" />
         {CHART_DATA.map(([e, v]) => (
-          <circle key={e} cx={x(e)} cy={y(v)} r={e === bestEpoch ? 5 : 3} fill={e === bestEpoch ? "#14B8A6" : "#0B1120"} stroke="#14B8A6" strokeWidth="2" />
+          <circle key={e} cx={x(e)} cy={y(v)} r={e === bestEpoch ? 5 : 3} fill={e === bestEpoch ? "#0B6B57" : "#FAF9F6"} stroke="#0B6B57" strokeWidth="2" />
         ))}
-        <line x1={x(bestEpoch)} x2={x(bestEpoch)} y1={y(bestVal)} y2={H - B} stroke="#14B8A6" strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
-        <text x={x(bestEpoch) + 8} y={y(bestVal) - 8} fontSize="10" fill="#14B8A6" fontFamily="Fira Code, monospace">BEST · EP 5 · 0.8590</text>
+        <line x1={x(bestEpoch)} x2={x(bestEpoch)} y1={y(bestVal)} y2={H - B} stroke="#0B6B57" strokeWidth="1" strokeDasharray="4 4" opacity="0.6" />
+        <text x={x(bestEpoch) + 8} y={y(bestVal) - 8} fontSize="10" fill="#0B6B57" fontFamily="'IBM Plex Mono', monospace">BEST · EP 5 · 0.8590</text>
       </svg>
     </figure>
   );
@@ -82,24 +64,27 @@ function MapChart() {
 
 export default function HowBuilt() {
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-4 py-10 lg:py-14">
-      <p className="font-tech text-xs text-accent uppercase tracking-widest">Pipeline</p>
-      <h1 className="mt-3 text-3xl font-bold text-text-primary sm:text-4xl">How it was built</h1>
-      <p className="mt-4 max-w-3xl text-text-secondary">
+    <main className="mx-auto w-full max-w-[1180px] px-5 py-12 sm:px-7 lg:py-16">
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Pipeline</p>
+      <h1 className="mt-3 text-[clamp(34px,4.5vw,52px)] font-extrabold uppercase leading-[1.02] tracking-[-0.01em] text-ink">
+        How it was built
+      </h1>
+      <p className="mt-5 max-w-3xl text-[16.5px] leading-relaxed text-inksoft">
         The full story, from assembling the dataset to the deployed detector: five data sources merged into one
         COCO dataset, a 5x augmentation pass on the train split only, and an RF-DETR Medium model trained on
         Kaggle that reached its best checkpoint at epoch 5 of a planned 100.
       </p>
 
-      <div className="mt-10 grid gap-6">
-        <Section n={1} title="Problem & species">
+      <div className="mt-12 grid gap-12">
+        <Step n={1} title="Problem & species">
           <p>
             The task is object detection — draw a box around every crab in an image and name its species — for
             three classes: the invasive European Green Crab, and the native Rock Crab and Jonah Crab. The two
             native species are in the model on purpose: a detector that only knows the invader would flag every
             crab it sees, so the look-alikes are trained as classes of their own.
           </p>
-          <Table
+          <DataTable
+            caption="Table 1. The three classes and their roles."
             head={["Class", "Role"]}
             rows={[
               ["European Green Crab", "Invasive target"],
@@ -107,15 +92,25 @@ export default function HowBuilt() {
               ["Jonah Crab", "Native look-alike"],
             ]}
           />
-        </Section>
+        </Step>
 
-        <Section n={2} title="Dataset creation">
+        <Step
+          n={2}
+          title="Dataset creation"
+          sidenote={
+            <SideNote title="Reassembly limit">
+              3 of the 5 data sources are private/archived, so the full base dataset cannot be reassembled from
+              public sources alone.
+            </SideNote>
+          }
+        >
           <p>
             Five separate crab datasets were merged in Roboflow (the merged project is called
             &ldquo;Combined 5ds&rdquo;) and exported in COCO format. The merged base set holds 2,889 images and
             6,630 labelled objects — 2.3 objects per image.
           </p>
-          <Table
+          <DataTable
+            caption="Table 2. The five source datasets merged into the base pool."
             head={["Source", "Images", "Access"]}
             rows={[
               ["European crab (Roboflow Universe: european-crab-wepdb)", "2,364", "Public"],
@@ -125,18 +120,20 @@ export default function HowBuilt() {
               ["Crab Rov", "48", "Private / archived"],
               ["Total", "2,889 images / 6,630 objects", "2.3 objects per image"],
             ]}
+            numeric={[1]}
           />
           <p>
             The two public sources are on Roboflow Universe:{" "}
-            <a className="text-accent underline" href="https://universe.roboflow.com/crab-detection-1wjmy/european-crab-wepdb" target="_blank" rel="noopener noreferrer">european-crab-wepdb</a>{" "}
+            <a className="font-medium text-accent hover:underline" href="https://universe.roboflow.com/crab-detection-1wjmy/european-crab-wepdb" target="_blank" rel="noopener noreferrer">european-crab-wepdb</a>{" "}
             and{" "}
-            <a className="text-accent underline" href="https://universe.roboflow.com/crabdetection-lagib/crab-detection-iqurg" target="_blank" rel="noopener noreferrer">crab-detection-iqurg</a>.
+            <a className="font-medium text-accent hover:underline" href="https://universe.roboflow.com/crabdetection-lagib/crab-detection-iqurg" target="_blank" rel="noopener noreferrer">crab-detection-iqurg</a>.
           </p>
           <p>
             Most images hold a single crab: 2,405 images have one object, 120 have 2–5, 133 have 6–9, and 231
             crowded images have 10 or more. The median image resolution is 386x342.
           </p>
-          <Table
+          <DataTable
+            caption="Table 3. Object density per image."
             head={["Objects in image", "Images"]}
             rows={[
               ["1", "2,405"],
@@ -144,26 +141,28 @@ export default function HowBuilt() {
               ["6–9", "133"],
               ["10+", "231"],
             ]}
-            caption="Object density per image"
+            numeric={[1]}
           />
-          <Table
+          <DataTable
+            caption="Table 4. Class distribution across the base splits (objects)."
             head={["Class", "Total objects", "Train", "Valid", "Test"]}
             rows={[
               ["European Green Crab", "2,557", "1,780", "500", "277"],
               ["Rock Crab", "2,204", "1,538", "417", "249"],
               ["Jonah Crab", "1,869", "1,285", "358", "226"],
             ]}
-            caption="Class distribution across the base splits (objects)"
+            numeric={[1, 2, 3, 4]}
           />
-        </Section>
+        </Step>
 
-        <Section n={3} title="Preprocessing & augmentation">
+        <Step n={3} title="Preprocessing & augmentation">
           <p>
             Every image was auto-oriented and letterboxed with white padding to a square 576x576 input.
             Augmentation was applied to the train split only — the validation and test splits were never
             augmented, so the reported metrics are measured on real, unmodified images.
           </p>
-          <Table
+          <DataTable
+            caption="Table 5. Augmentation settings, train split only."
             head={["Augmentation", "Setting"]}
             rows={[
               ["Rotation", "-15 to +15 degrees"],
@@ -171,14 +170,16 @@ export default function HowBuilt() {
               ["Salt-and-pepper noise", "Up to 2% of pixels"],
               ["Motion blur", "20px at 45 degrees"],
             ]}
+            mono={[1]}
           />
           <p>
             Augmentation expanded the train split 5x: 2,022 base train images x 5 = 10,110 training images.
           </p>
-        </Section>
+        </Step>
 
-        <Section n={4} title="Splits">
-          <Table
+        <Step n={4} title="Splits">
+          <DataTable
+            caption="Table 6. Final split sizes after augmentation."
             head={["Split", "Images", "Share"]}
             rows={[
               ["Train", "10,110", "92.1%"],
@@ -186,15 +187,17 @@ export default function HowBuilt() {
               ["Test", "289", "2.6%"],
               ["Total", "10,977", "100%"],
             ]}
+            numeric={[1, 2]}
           />
-        </Section>
+        </Step>
 
-        <Section n={5} title="Model">
+        <Step n={5} title="Model">
           <p>
             The detector is RF-DETR Medium: a real-time detection transformer with a DINOv2 windowed-small
             encoder, run at 576x576 input resolution.
           </p>
-          <Table
+          <DataTable
+            caption="Table 7. Model configuration."
             head={["Setting", "Value"]}
             rows={[
               ["Architecture", "RF-DETR Medium"],
@@ -206,15 +209,26 @@ export default function HowBuilt() {
               ["Decoding", "Two-stage"],
               ["Group DETR", "13"],
             ]}
+            mono={[1]}
           />
-        </Section>
+        </Step>
 
-        <Section n={6} title="Training">
+        <Step
+          n={6}
+          title="Training"
+          sidenote={
+            <SideNote title="Reproducibility">
+              No training seed was set, so this run is not bit-reproducible — retraining would land close, not
+              identical.
+            </SideNote>
+          }
+        >
           <p>
             Training ran on Kaggle on a single CUDA GPU. It was planned for 100 epochs with early stopping
             (patience 10): the best checkpoint came at epoch 5, and training stopped at epoch 15.
           </p>
-          <Table
+          <DataTable
+            caption="Table 8. Training configuration."
             head={["Setting", "Value"]}
             rows={[
               ["Platform", "Kaggle (CUDA, 1 GPU)"],
@@ -232,40 +246,41 @@ export default function HowBuilt() {
               ["Best checkpoint", "Epoch 5"],
               ["Stopped at", "Epoch 15"],
             ]}
+            mono={[1]}
           />
           <MapChart />
-        </Section>
+        </Step>
 
-        <Section n={7} title="Evaluation">
+        <Step
+          n={7}
+          title="Evaluation"
+          sidenote={
+            <SideNote title="Test numbers">
+              Test-split numbers are author-reported: there is no test log in the model repo to check them
+              against.
+            </SideNote>
+          }
+        >
           <p>
             At the best checkpoint (epoch 5, validation split), the model reached mAP@50 0.9920,
             mAP@50-95 0.8590, mAP@75 0.9361 and F1 0.9800. The full benchmark table, the 16-epoch progression,
             and the clearly labelled author-reported test numbers are on the model page.
           </p>
-          <Link to="/model" className="group inline-flex items-center gap-3 border border-accent bg-accent/10 px-4 py-2.5 font-tech text-[10px] uppercase tracking-[0.2em] text-accent transition-all hover:bg-accent hover:text-surface-base">
-            View the model card <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Link>
-        </Section>
+          <p>
+            <Link to="/model" className="inline-block border border-ink px-5 py-3 text-[11.5px] font-semibold uppercase tracking-[0.13em] text-ink transition-colors hover:bg-hover">
+              View the model card
+            </Link>
+          </p>
+        </Step>
 
-        <Section n={8} title="Deployment">
+        <Step n={8} title="Deployment">
           <p>
             For this site, the model is served through a Roboflow Serverless Workflow. The site itself is a
             static app with a thin proxy in front of that workflow — there is no model running in your browser.
             The trained weights are also published on Hugging Face, so the model can be downloaded and run
             directly with the RF-DETR library.
           </p>
-        </Section>
-
-        <div className="border border-warning-text/40 bg-warning-muted p-5 sm:p-6" role="note">
-          <h2 className="font-tech text-sm font-bold uppercase tracking-widest text-warning-text flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4" /> Honest notes
-          </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-text-secondary">
-            <li>Test-split numbers are author-reported: there is no test log in the model repo to check them against.</li>
-            <li>No training seed was set, so this run is not bit-reproducible — retraining would land close, not identical.</li>
-            <li>3 of the 5 data sources are private/archived, so the full base dataset cannot be reassembled from public sources alone.</li>
-          </ul>
-        </div>
+        </Step>
       </div>
     </main>
   );

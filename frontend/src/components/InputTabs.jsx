@@ -1,15 +1,15 @@
 import { Film, Image, Link2 } from "lucide-react";
 
 const tabs = [
-  { id: "image", label: "IMAGE", icon: Image },
-  { id: "local-video", label: "VIDEO", icon: Film },
+  { id: "image", label: "Image", icon: Image },
+  { id: "local-video", label: "Video", icon: Film },
   { id: "video-url", label: "URL", icon: Link2 },
 ];
 
 export default function InputTabs({ activeTab, onChange }) {
   return (
     <div
-      className="flex flex-wrap bg-surface-raised border border-border-default font-tech"
+      className="flex flex-wrap border border-ink bg-sheet"
       role="tablist"
       aria-label="Detection mode"
     >
@@ -21,13 +21,13 @@ export default function InputTabs({ activeTab, onChange }) {
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(id)}
-            className={`relative flex items-center justify-center gap-2 px-4 py-2.5 text-[10px] tracking-widest uppercase transition-colors focus-visible:outline-none ${
+            className={`relative flex items-center justify-center gap-2 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.13em] transition-colors focus-visible:outline-none ${
               isActive
-                ? "bg-accent/10 text-accent shadow-[inset_0_-2px_0_0_var(--color-accent)]"
-                : "text-text-secondary hover:bg-surface-overlay hover:text-text-primary"
+                ? "bg-accent text-white"
+                : "text-inksoft hover:bg-hover hover:text-ink"
             }`}
           >
-            <Icon className="h-3 w-3" aria-hidden="true" />
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{label}</span>
           </button>
         );

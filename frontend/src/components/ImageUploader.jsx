@@ -1,4 +1,4 @@
-import { ImagePlus, UploadCloud, Check } from "lucide-react";
+import { ImagePlus, Check } from "lucide-react";
 import { useRef, useState } from "react";
 
 export default function ImageUploader({ file, onFile }) {
@@ -26,29 +26,28 @@ export default function ImageUploader({ file, onFile }) {
           if (dropped) onFile(dropped);
         }}
         onClick={() => inputRef.current?.click()}
-        className={`group relative flex min-h-48 w-full flex-col items-center justify-center bg-surface-input px-6 text-center transition-all duration-200 ease-out border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base ${
+        className={`group relative flex min-h-48 w-full flex-col items-center justify-center bg-sheet px-6 text-center transition-colors duration-200 ease-out border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
           dragOver
-            ? "border-accent bg-surface-overlay"
+            ? "border-accent bg-hover"
             : file
-              ? "border-border-strong bg-surface-overlay/50"
-              : "border-border-default hover:border-border-strong hover:bg-surface-overlay/50 border-dashed"
+              ? "border-ink bg-hover/50"
+              : "border-dashed border-faint hover:border-ink hover:bg-hover/50"
         }`}
       >
-        
-        <span className={`mb-3 flex h-10 w-10 items-center justify-center border transition-all duration-200 ${
+        <span className={`mb-3 flex h-10 w-10 items-center justify-center border transition-colors duration-200 ${
           file
             ? "border-accent bg-accent/10 text-accent"
-            : "border-border-strong bg-surface-raised text-text-secondary group-hover:border-accent/50 group-hover:text-accent"
+            : "border-ink bg-paper text-inksoft group-hover:border-accent group-hover:text-accent"
         }`}>
           {file ? <Check className="h-5 w-5" /> : <ImagePlus className="h-5 w-5" />}
         </span>
-        <span className="font-tech text-sm uppercase tracking-widest text-text-primary">
-          {file ? file.name : "DROP IMAGE OR BROWSE"}
+        <span className="max-w-full truncate text-[15px] font-semibold uppercase tracking-[0.06em] text-ink">
+          {file ? <span className="font-mono text-[13px] normal-case tracking-normal">{file.name}</span> : "Drop image or browse"}
         </span>
-        <span className="mt-1.5 font-tech text-[10px] uppercase tracking-wider text-text-tertiary">
+        <span className="mt-1.5 text-[11px] uppercase tracking-[0.1em] text-faint">
           {file
-            ? `${(file.size / 1024 / 1024).toFixed(1)} MB · CLICK TO CHANGE`
-            : "JPG, PNG, WEBP · MAX 10 MB"}
+            ? `${(file.size / 1024 / 1024).toFixed(1)} MB · Click to change`
+            : "JPG, PNG, WEBP · Max 10 MB"}
         </span>
       </button>
     </div>

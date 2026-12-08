@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { CheckCircle2, ScanSearch, SlidersHorizontal, ShieldAlert } from "lucide-react";
+import { CheckCircle2, SlidersHorizontal } from "lucide-react";
 import StatCard from "./StatCard.jsx";
 
 const IS_EUROPEAN = (cls) => {
@@ -27,8 +27,8 @@ function drawBoxes(canvas, imageSrc, predictions) {
       const y   = p.y - p.height / 2;
       const pct = Math.round((p.confidence || 0) * 100);
 
-      // box — data color
-      ctx.strokeStyle = "#00D0FF";
+      // box — the site accent, the instrument's one colour
+      ctx.strokeStyle = "#0B6B57";
       ctx.lineWidth   = Math.max(2, img.naturalWidth * 0.003);
       ctx.strokeRect(x, y, p.width, p.height);
 
@@ -44,14 +44,14 @@ function drawBoxes(canvas, imageSrc, predictions) {
 
       // label background
       const fontSize = Math.max(12, img.naturalWidth * 0.016);
-      const font  = `600 ${fontSize}px "Fira Code", ui-monospace, monospace`;
+      const font  = `600 ${fontSize}px "IBM Plex Mono", ui-monospace, monospace`;
       ctx.font    = font;
       const label = `OBJ-${europeanIndex} [${pct}%]`;
       const tw    = ctx.measureText(label).width;
       const pad   = 6;
       const lh    = fontSize + 4;
 
-      ctx.fillStyle = "rgba(3, 12, 20, 0.9)";
+      ctx.fillStyle = "rgba(250, 249, 246, 0.92)";
       ctx.beginPath();
       const lx = x;
       const ly = y - lh - pad;
@@ -63,7 +63,7 @@ function drawBoxes(canvas, imageSrc, predictions) {
       ctx.strokeRect(lx, ly, lw, lhh);
 
       // label text
-      ctx.fillStyle = "#00D0FF";
+      ctx.fillStyle = "#0B6B57";
       ctx.fillText(label, x + pad, y - pad - 1);
     });
   };
@@ -106,14 +106,14 @@ export default function ImageResult({ result, originalSrc }) {
   }, []);
 
   return (
-    <section className="space-y-4" aria-label="Image detection results">
+    <section className="space-y-5" aria-label="Image detection results">
 
       {/* ── Confidence Slider ── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border border-border-strong bg-surface-overlay/60 px-4 py-3">
-        <div className="flex items-center gap-2 font-tech text-xs uppercase tracking-widest text-text-primary">
+      <div className="flex flex-col gap-3 border border-ink bg-sheet px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-ink">
           <SlidersHorizontal className="h-4 w-4 text-accent" />
-          CONFIDENCE LIMIT:
-          <span className="tabular-nums text-accent">
+          Confidence limit:
+          <span className="font-mono tabular-nums text-accent">
             {Math.round(threshold * 100)}%
           </span>
         </div>
@@ -129,25 +129,24 @@ export default function ImageResult({ result, originalSrc }) {
       {/* ── Side-by-side images ── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <p className="font-tech text-[10px] uppercase tracking-widest text-text-tertiary">
-            [ RAW INPUT ]
+          <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-faint">
+            Raw input
           </p>
-          <div className="overflow-hidden border border-border-strong bg-surface-input">
+          <div className="overflow-hidden border border-ink bg-plate">
             {originalSrc
               ? <img src={originalSrc} alt="Original uploaded image" className="w-full object-contain" />
-              : <div className="flex h-32 items-center justify-center font-tech text-xs text-text-ghost uppercase">NO PREVIEW</div>}
+              : <div className="flex h-32 items-center justify-center text-[12px] font-semibold uppercase tracking-[0.12em] text-faint">No preview</div>}
           </div>
         </div>
 
         <div className="flex flex-col gap-2">
-          <p className="font-tech text-[10px] uppercase tracking-widest text-data">
-            [ DETECTED · {europeanPredictions.length} TARGETS ]
+          <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-accent">
+            Detected · {europeanPredictions.length} targets
           </p>
-          <div className="overflow-hidden border border-border-strong bg-surface-input relative">
-
+          <div className="relative overflow-hidden border border-ink bg-plate">
             {originalSrc
-              ? <canvas ref={canvasRef} className="w-full object-contain relative z-10" style={{ display: "block" }} />
-              : <div className="flex h-32 items-center justify-center font-tech text-xs text-text-ghost uppercase">NO IMAGE</div>}
+              ? <canvas ref={canvasRef} className="relative z-10 w-full object-contain" style={{ display: "block" }} />
+              : <div className="flex h-32 items-center justify-center text-[12px] font-semibold uppercase tracking-[0.12em] text-faint">No image</div>}
           </div>
         </div>
       </div>
@@ -162,62 +161,88 @@ export default function ImageResult({ result, originalSrc }) {
         ).join(" ")}
       </div>
 
-      {/* ── Stats ── */}
+      {/* ── Summary ── */}
       <div className="grid gap-3 sm:grid-cols-2">
-        <StatCard label="TARGETS FOUND" value={europeanPredictions.length} accent="data" />
+        <StatCard label="Targets found" value={europeanPredictions.length} accent="accent" />
         <StatCard
-          label="INVASIVE STATUS"
-          value={europeanPredictions.length > 0 ? "⚠ INVASIVE" : "✓ CLEAR"}
+          label="Invasive status"
+          value={europeanPredictions.length > 0 ? "Invasive" : "Clear"}
           accent={europeanPredictions.length > 0 ? "danger" : "accent"}
         />
       </div>
 
-      {/* ── Detection list ── */}
+      {/* ── Detection log ── */}
       {filtered.length > 0 ? (
-        <div className="border border-border-strong bg-surface-overlay/40 p-4 space-y-4">
-          <div className="flex items-center gap-2 font-tech text-xs uppercase tracking-widest text-text-primary">
-            <ScanSearch className="h-4 w-4 text-accent" />
-            DETECTION LOG ({filtered.length})
-          </div>
+        <div className="border border-ink bg-sheet p-4 sm:p-5">
+          <h3 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">
+            Detection log{" "}
+            <span className="font-mono text-[12.5px] font-medium tabular-nums">({filtered.length})</span>
+          </h3>
 
-          {/* European crabs */}
+          {/* European crabs — the instrument's own output, as a table */}
           {europeanPredictions.length > 0 && (
-            <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-2">
-              <p className="flex items-center gap-2 font-tech text-[10px] font-bold uppercase tracking-widest text-data">
-                <ShieldAlert className="h-3 w-3" /> EUROPEAN GREEN CRAB (INVASIVE)
+            <figure className="mt-4 min-w-0">
+              <figcaption className="pb-2 text-[13px] font-semibold text-ink">
+                Table 1. European green crab detections at or above the confidence threshold.
+              </figcaption>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] border-collapse border-y-2 border-ink text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-ink">
+                      {["No.", "Class", "Confidence", "X", "Y", "W", "H"].map((h, j) => (
+                        <th
+                          key={h}
+                          className={`px-3 py-2.5 pl-0 pr-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-faint last:pr-0 ${j >= 2 ? "text-right" : "text-left"}`}
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {europeanPredictions.map((p, i) => (
+                      <tr key={i} className="border-b border-rule last:border-0">
+                        <td className="py-2.5 pl-0 pr-3 font-mono text-[13.5px] tabular-nums text-ink">OBJ-{i + 1}</td>
+                        <td className="py-2.5 pr-3 font-medium capitalize text-ink">{(p.class || "").replace(/_/g, " ")}</td>
+                        <td className="py-2.5 pr-3 text-right font-mono text-[13.5px] tabular-nums text-ink">{Math.round((p.confidence || 0) * 100)}%</td>
+                        <td className="py-2.5 pr-3 text-right font-mono text-[13.5px] tabular-nums text-ink">{Math.round(p.x || 0)}</td>
+                        <td className="py-2.5 pr-3 text-right font-mono text-[13.5px] tabular-nums text-ink">{Math.round(p.y || 0)}</td>
+                        <td className="py-2.5 pr-3 text-right font-mono text-[13.5px] tabular-nums text-ink">{Math.round(p.width || 0)}</td>
+                        <td className="py-2.5 pr-0 text-right font-mono text-[13.5px] tabular-nums text-ink">{Math.round(p.height || 0)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-[12.5px] text-faint">
+                X, Y are box centres in image pixels; W, H are box width and height.
               </p>
-              {europeanPredictions.map((p, i) => (
-                <div key={i} className="flex items-center justify-between border-l-2 border-data bg-data-muted px-3 py-2 font-tech text-xs uppercase text-text-primary">
-                  <span>OBJ-{i + 1}</span>
-                  <span className="tabular-nums text-data">
-                    {Math.round((p.confidence || 0) * 100)}%
-                  </span>
-                </div>
-              ))}
-            </div>
+            </figure>
           )}
 
-          {/* Other detections */}
+          {/* Other detections, grouped as before */}
           {Object.keys(groupedOtherPredictions).length > 0 && (
-            <div className="space-y-2 pt-2 max-h-64 overflow-y-auto custom-scrollbar pr-2">
-              <p className="font-tech text-[10px] font-bold uppercase tracking-widest text-warning-text">
-                OTHER DETECTIONS
+            <div className="mt-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink">
+                Other detections
               </p>
-              {Object.entries(groupedOtherPredictions).map(([className, count], i) => (
-                <div key={i} className="flex items-center justify-between border-l-2 border-warning-text bg-warning-muted px-3 py-2 font-tech text-xs uppercase text-text-primary min-w-0">
-                  <span className="truncate min-w-0 mr-2">{className}</span>
-                  <span className="tabular-nums text-warning-text">
-                    x{count}
-                  </span>
-                </div>
-              ))}
+              <div className="mt-2 border-t border-rule">
+                {Object.entries(groupedOtherPredictions).map(([className, count], i) => (
+                  <div key={i} className="flex min-w-0 items-center justify-between gap-3 border-b border-rule py-2.5">
+                    <span className="min-w-0 truncate text-[14px] capitalize text-inksoft">{className}</span>
+                    <span className="font-mono text-[13.5px] tabular-nums text-ink">
+                      x{count}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
       ) : (
-        <div className="flex items-center gap-3 border border-accent/50 bg-accent-muted px-4 py-3 font-tech text-xs uppercase tracking-wider text-text-primary">
-          <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-          NO DETECTIONS ABOVE {Math.round(threshold * 100)}% LIMIT.
+        <div className="flex items-center gap-3 border border-ink bg-sheet px-4 py-3 text-[13px] font-medium text-ink">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
+          No detections above {Math.round(threshold * 100)}% limit.
         </div>
       )}
     </section>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { DataTable } from "@/components/ui.jsx";
 import { LINKS } from "@/App.jsx";
 
 const PROGRESSION = [
@@ -21,36 +21,14 @@ const PROGRESSION = [
   [15, "0.9879", "0.8550", "0.9302", "0.9793"],
 ];
 
-function Table({ head, rows, highlightRow = -1 }) {
+function Block({ no, title, children }) {
   return (
-    <div className="overflow-x-auto border border-border-default">
-      <table className="w-full min-w-[520px] text-left text-sm">
-        <thead>
-          <tr className="border-b border-border-strong bg-surface-overlay/60">
-            {head.map((h) => (
-              <th key={h} className="px-3 py-2 font-tech text-[10px] uppercase tracking-wider text-text-secondary">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i} className={`border-b border-border-default last:border-0 ${i === highlightRow ? "bg-accent/10" : ""}`}>
-              {row.map((cell, j) => (
-                <td key={j} className={`px-3 py-2 ${j === 0 ? "text-text-primary" : "font-tech text-text-secondary"}`}>{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Block({ title, children }) {
-  return (
-    <section className="border border-border-default bg-surface-raised p-5 sm:p-6">
-      <h2 className="font-tech text-sm font-bold text-accent uppercase tracking-widest">{title}</h2>
-      <div className="mt-4 space-y-4 text-sm text-text-secondary">{children}</div>
+    <section className="border-t-2 border-ink pt-4">
+      <h2 className="text-[19px] font-extrabold uppercase tracking-[0.02em] text-ink">
+        <span className="mr-3 text-[12px] font-bold tracking-[0.14em] text-accent">{no}</span>
+        {title}
+      </h2>
+      <div className="mt-4 space-y-5 text-[15px] leading-relaxed text-inksoft">{children}</div>
     </section>
   );
 }
@@ -74,96 +52,143 @@ const BIBTEX = `@misc{crab-vision-rfdetr,
   url    = {https://huggingface.co/hojayfa-sir/european-green-crab-detection}
 }`;
 
+const SIDEBAR = [
+  { label: "Base model", value: "RF-DETR Medium" },
+  { label: "Backbone", value: "dinov2_windowed_small" },
+  { label: "Input", value: "576x576" },
+  { label: "Checkpoint", value: "checkpoint_best_total.pth" },
+  { label: "Checkpoint size", value: "133.8 MB" },
+  { label: "Licence", value: "Apache-2.0" },
+  { label: "Dataset", value: <a className="text-accent hover:underline" href={LINKS.hfDataset} target="_blank" rel="noopener noreferrer">European_Green_Crab (HF)</a> },
+  { label: "Notebook", value: <a className="text-accent hover:underline" href={LINKS.kaggle} target="_blank" rel="noopener noreferrer">Kaggle training run</a> },
+  { label: "Epochs logged", value: "16" },
+];
+
 export default function Model() {
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-4 py-10 lg:py-14">
-      <p className="font-tech text-xs text-accent uppercase tracking-widest">Model card</p>
-      <h1 className="mt-3 text-3xl font-bold text-text-primary sm:text-4xl">RF-DETR Medium — crab detector</h1>
-      <p className="mt-4 max-w-3xl text-text-secondary">
-        Benchmarks for <span className="font-tech text-text-primary">checkpoint_best_total</span>, the best
-        checkpoint from training (epoch 5), measured on the validation split and recorded in metrics.csv.
-        Weights:{" "}
-        <a className="text-accent hover:underline" href={LINKS.hfModel} target="_blank" rel="noopener noreferrer">Hugging Face model</a>
+    <main className="mx-auto w-full max-w-[1180px] px-5 py-12 sm:px-7 lg:py-16">
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Model card</p>
+      <h1 className="mt-3 text-[clamp(34px,4.5vw,52px)] font-extrabold uppercase leading-[1.02] tracking-[-0.01em] text-ink">
+        RF-DETR Medium — crab detector
+      </h1>
+      <p className="mt-5 max-w-3xl text-[16.5px] leading-relaxed text-inksoft">
+        Benchmarks for <span className="font-mono text-[15px] text-ink">checkpoint_best_total</span>, the best
+        checkpoint from training (epoch 5), measured on the validation split and recorded in{" "}
+        <span className="font-mono text-[15px] text-ink">metrics.csv</span>. Weights:{" "}
+        <a className="font-medium text-accent hover:underline" href={LINKS.hfModel} target="_blank" rel="noopener noreferrer">Hugging Face model</a>
         {" · "}Training:{" "}
-        <Link className="text-accent hover:underline" to="/how-it-was-built">How it was built</Link>
+        <Link className="font-medium text-accent hover:underline" to="/how-it-was-built">How it was built</Link>
       </p>
 
-      <div className="mt-10 grid gap-6">
-        <Block title="Benchmarks — validation (from metrics.csv)">
-          <Table
-            head={["Checkpoint", "Split", "mAP@50", "mAP@50-95", "mAP@75", "F1", "Precision", "Recall"]}
-            rows={[
-              ["checkpoint_best_total (epoch 5)", "Validation", "0.9920", "0.8590", "0.9361", "0.9800", "0.9810", "0.9791"],
-            ]}
-          />
-          <p className="font-tech text-[10px] uppercase tracking-wider text-text-tertiary">
-            Author-reported test split — reported by the author, no test log in the model repo:
+      <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="grid min-w-0 gap-12">
+          <Block no="§1" title="Benchmarks">
+            <DataTable
+              caption="Table 1. Benchmarks — validation split, from metrics.csv."
+              head={["Checkpoint", "Split", "mAP@50", "mAP@50-95", "mAP@75", "F1", "Precision", "Recall"]}
+              rows={[
+                ["checkpoint_best_total (epoch 5)", "Validation", "0.9920", "0.8590", "0.9361", "0.9800", "0.9810", "0.9791"],
+              ]}
+              numeric={[2, 3, 4, 5, 6, 7]}
+              mono={[0]}
+            />
+            <DataTable
+              caption="Table 2. Benchmarks — test split (author-reported). †"
+              head={["Checkpoint", "Split", "mAP@50", "mAP@50-95", "mAP@75"]}
+              rows={[
+                ["checkpoint_best_total", "Test (author-reported)", "0.9834", "0.8147", "0.8910"],
+              ]}
+              numeric={[2, 3, 4]}
+              mono={[0]}
+              footnotes={[
+                "† Author-reported test split — reported by the author; there is no test log in the model repo to check these figures against.",
+              ]}
+            />
+          </Block>
+
+          <Block no="§2" title="Full training progression">
+            <DataTable
+              caption="Table 3. Validation metrics by epoch, all 16 logged epochs."
+              head={["Epoch", "mAP@50", "mAP@50-95", "mAP@75", "F1"]}
+              rows={PROGRESSION.map(([e, a, b, c, d]) => [String(e), a, b, c, d])}
+              numeric={[0, 1, 2, 3, 4]}
+              highlightRow={5}
+              footnotes={[
+                "Epoch 5 (highlighted) is the best checkpoint and the one published. Later epochs did not beat it, and early stopping ended training at epoch 15.",
+              ]}
+            />
+          </Block>
+
+          <Block no="§3" title="Classes & inference order">
+            <p>
+              The model outputs class indices in this fixed inference order — note it is not the order used in
+              the dataset tables:
+            </p>
+            <DataTable
+              caption="Table 4. Class indices in inference order."
+              head={["Index", "Class"]}
+              rows={[
+                ["0", "Jonah Crab"],
+                ["1", "Rock Crab"],
+                ["2", "European Green Crab"],
+              ]}
+              numeric={[0]}
+            />
+          </Block>
+
+          <Block no="§4" title="Files">
+            <DataTable
+              caption="Table 5. Published files in the model repo."
+              head={["File", "Size", "What it is"]}
+              rows={[
+                ["checkpoint_best_total.pth", "133.8 MB", "Best checkpoint (epoch 5) — the published weights"],
+                ["metrics.csv", "—", "Per-epoch validation metrics the tables above are taken from"],
+              ]}
+              mono={[0, 1]}
+            />
+            <p>
+              Full file list and downloads are on the{" "}
+              <a className="font-medium text-accent hover:underline" href={LINKS.hfModel} target="_blank" rel="noopener noreferrer">Hugging Face model page</a>.
+            </p>
+          </Block>
+
+          <Block no="§5" title="Usage">
+            <pre className="overflow-x-auto border border-ink bg-sheet p-4 font-mono text-[12.5px] leading-relaxed text-ink"><code>{USAGE}</code></pre>
+          </Block>
+
+          <Block no="§6" title="Limitations">
+            <ul className="list-disc space-y-2 pl-5">
+              <li>The headline numbers are validation-split numbers. The author-reported test numbers are lower (mAP@50-95 0.8147 vs 0.8590) and have no test log in the model repo to verify them against.</li>
+              <li>The training data is small and web-collected: 2,889 base images from five sources, 3 of them private/archived. Expect weaker performance on very different cameras, lighting or habitats.</li>
+              <li>Only 3 species are covered. Any other crab — or crab-like object — will be forced into one of these classes or missed.</li>
+              <li>The model peaked very early (epoch 5 of a planned 100), which suggests the dataset, not longer training, is the limiting factor.</li>
+            </ul>
+          </Block>
+
+          <Block no="§7" title="Citation">
+            <pre className="overflow-x-auto border border-ink bg-sheet p-4 font-mono text-[12.5px] leading-relaxed text-ink"><code>{BIBTEX}</code></pre>
+            <p>
+              <Link to="/demo" className="inline-block bg-accent px-5 py-3 text-[11.5px] font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:bg-accent-dark">
+                Try it in the demo
+              </Link>
+            </p>
+          </Block>
+        </div>
+
+        {/* ── Metadata sidebar ── */}
+        <aside className="border border-ink bg-sheet lg:sticky lg:top-6" aria-label="Model metadata">
+          <p className="border-b border-ink px-4 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-ink">
+            Model record
           </p>
-          <Table
-            head={["Checkpoint", "Split", "mAP@50", "mAP@50-95", "mAP@75"]}
-            rows={[
-              ["checkpoint_best_total", "Test (author-reported)", "0.9834", "0.8147", "0.8910"],
-            ]}
-          />
-        </Block>
-
-        <Block title="Full training progression (validation, 16 epochs)">
-          <Table
-            head={["Epoch", "mAP@50", "mAP@50-95", "mAP@75", "F1"]}
-            rows={PROGRESSION.map(([e, a, b, c, d]) => [String(e), a, b, c, d])}
-            highlightRow={5}
-          />
-          <p>Epoch 5 (highlighted) is the best checkpoint and the one published. Later epochs did not beat it, and early stopping ended training at epoch 15.</p>
-        </Block>
-
-        <Block title="Classes & inference order">
-          <p>
-            The model outputs class indices in this fixed inference order — note it is not the order used in
-            the dataset tables:
-          </p>
-          <Table
-            head={["Index", "Class"]}
-            rows={[
-              ["0", "Jonah Crab"],
-              ["1", "Rock Crab"],
-              ["2", "European Green Crab"],
-            ]}
-          />
-        </Block>
-
-        <Block title="Files">
-          <Table
-            head={["File", "Size", "What it is"]}
-            rows={[
-              ["checkpoint_best_total.pth", "133.8 MB", "Best checkpoint (epoch 5) — the published weights"],
-              ["metrics.csv", "—", "Per-epoch validation metrics the tables above are taken from"],
-            ]}
-          />
-          <p>
-            Full file list and downloads are on the{" "}
-            <a className="text-accent hover:underline" href={LINKS.hfModel} target="_blank" rel="noopener noreferrer">Hugging Face model page</a>.
-          </p>
-        </Block>
-
-        <Block title="Usage">
-          <pre className="overflow-x-auto border border-border-default bg-surface-input p-4 font-tech text-xs leading-relaxed text-text-primary"><code>{USAGE}</code></pre>
-        </Block>
-
-        <Block title="Limitations">
-          <ul className="list-disc space-y-2 pl-5">
-            <li>The headline numbers are validation-split numbers. The author-reported test numbers are lower (mAP@50-95 0.8147 vs 0.8590) and have no test log in the model repo to verify them against.</li>
-            <li>The training data is small and web-collected: 2,889 base images from five sources, 3 of them private/archived. Expect weaker performance on very different cameras, lighting or habitats.</li>
-            <li>Only 3 species are covered. Any other crab — or crab-like object — will be forced into one of these classes or missed.</li>
-            <li>The model peaked very early (epoch 5 of a planned 100), which suggests the dataset, not longer training, is the limiting factor.</li>
-          </ul>
-        </Block>
-
-        <Block title="Citation">
-          <pre className="overflow-x-auto border border-border-default bg-surface-input p-4 font-tech text-xs leading-relaxed text-text-primary"><code>{BIBTEX}</code></pre>
-          <Link to="/demo" className="group inline-flex items-center gap-3 border border-accent bg-accent/10 px-4 py-2.5 font-tech text-[10px] uppercase tracking-[0.2em] text-accent transition-all hover:bg-accent hover:text-surface-base">
-            Try it in the demo <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Link>
-        </Block>
+          <dl className="px-4 py-2">
+            {SIDEBAR.map((item) => (
+              <div key={item.label} className="border-b border-rule py-2.5 last:border-0">
+                <dt className="text-[10.5px] font-semibold uppercase tracking-[0.13em] text-faint">{item.label}</dt>
+                <dd className="mt-0.5 break-words font-mono text-[13px] text-ink">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
       </div>
     </main>
   );
