@@ -3,13 +3,13 @@
    IBM Plex Mono only where a value is machine data. */
 
 /** Numbered section heading with a 2px ink rule, per the datasheet system. */
-export function SectionHead({ no, title, ref }) {
+export function SectionHead({ no, title, note }) {
   return (
     <div className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t-2 border-ink pt-3">
       <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">{no}</span>
       <h2 className="text-[21px] font-extrabold uppercase leading-tight tracking-[0.02em] text-ink">{title}</h2>
-      {ref && (
-        <span className="ml-auto text-[11px] font-medium uppercase tracking-[0.12em] text-faint">{ref}</span>
+      {note && (
+        <span className="ml-auto text-[11px] font-medium uppercase tracking-[0.12em] text-faint">{note}</span>
       )}
     </div>
   );

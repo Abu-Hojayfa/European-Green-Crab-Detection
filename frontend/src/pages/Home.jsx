@@ -98,7 +98,7 @@ export default function Home() {
 
       {/* ── §1 Specimen plate ── */}
       <section className="pt-14" aria-label="Specimen plate">
-        <SectionHead no="§1" title="Specimen plate" ref="Plate 1 · Live output" />
+        <SectionHead no="§1" title="Specimen plate" note="Plate 1 · Live output" />
         <figure className="border border-ink bg-sheet">
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-b border-ink px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.13em]">
             <span className="text-ink"><span className="text-accent">Fig. 1</span> — Specimen 01 · Test split</span>
@@ -141,7 +141,7 @@ export default function Home() {
 
       {/* ── §2 Species index + records ── */}
       <section className="pt-14" aria-label="Species index">
-        <SectionHead no="§2" title="Species index" ref="3 classes · Output order as listed" />
+        <SectionHead no="§2" title="Species index" note="3 classes · Output order as listed" />
         <DataTable
           caption="Table 1. The three classes, in the order the site presents them."
           head={["No.", "Species", "Latin", "Status", "Training labels"]}
@@ -185,7 +185,7 @@ export default function Home() {
 
       {/* ── §3 Method ── */}
       <section className="pt-14" aria-label="Method summary">
-        <SectionHead no="§3" title="Method, in brief" ref="Full record: How It Was Built" />
+        <SectionHead no="§3" title="Method, in brief" note="Full record: How It Was Built" />
         <div className="grid border border-ink sm:grid-cols-2 lg:grid-cols-4">
           <div className="border-b border-rule p-5 sm:border-r lg:border-b-0">
             <span className="text-[11px] font-bold tracking-[0.14em] text-accent">01</span>
@@ -236,7 +236,7 @@ export default function Home() {
 
       {/* ── §4 Field application ── */}
       <section className="pt-14" aria-label="Field application">
-        <SectionHead no="§4" title="Field application" ref="MATE ROV · Invasive-species count" />
+        <SectionHead no="§4" title="Field application" note="MATE ROV · Invasive-species count" />
         <div className="grid border border-ink lg:grid-cols-[1.15fr_1fr]">
           <figure className="border-b border-ink bg-sheet lg:border-b-0 lg:border-r">
             <img
