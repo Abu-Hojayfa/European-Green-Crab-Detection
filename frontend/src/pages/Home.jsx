@@ -113,7 +113,7 @@ export default function Home() {
             {/* The model's real live output for this image: centre (235.5, 270), 215 x 488 in a 576 x 576 frame */}
             <div className="pointer-events-none absolute border-2 border-accent" style={{ left: "22.2%", top: "4.5%", width: "37.3%", height: "84.7%" }} aria-hidden="true">
               <span className="absolute left-[-2px] top-0 -translate-y-full whitespace-nowrap bg-accent px-2 py-1 font-mono text-[11px] font-semibold tracking-[0.1em] text-white">
-                CARCINUS MAENAS — 0.97
+                EUROPEAN GREEN CRAB — 0.97
               </span>
             </div>
             <span className="absolute bottom-2.5 right-3 border border-ink bg-paper px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-ink">
